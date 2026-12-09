@@ -7,3 +7,4 @@ coverage/
 tests/test-socket.js
 .claude/
 CLAUDE.md
+.vite/
