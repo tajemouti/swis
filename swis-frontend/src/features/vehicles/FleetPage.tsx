@@ -1,5 +1,5 @@
 import { FormEvent, useMemo, useState } from 'react';
-import { Fuel, Plus, Search, Trash2, Truck } from 'lucide-react';
+import { Fuel, Gauge, Plus, Search, Trash2, Truck } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { getTranslations } from '@/shared/i18n/translations';
 import { hasPermission, VehicleStatus } from '@/shared/types/swis';
@@ -11,6 +11,17 @@ import {
   updateVehicleThunk,
 } from './fleetSlice';
 import { pushToast } from '@/shared/uiSlice';
+
+function getTruckIllustration(typeName: string): string {
+  const normalized = typeName.toLowerCase();
+  if (normalized.includes('sweeper') || normalized.includes('utility')) {
+    return '/assets/truck-utility.svg';
+  }
+  if (normalized.includes('container') || normalized.includes('electric')) {
+    return '/assets/truck-electric.svg';
+  }
+  return '/assets/truck-compactor.svg';
+}
 
 export function FleetPage() {
   const dispatch = useAppDispatch();
@@ -115,8 +126,12 @@ export function FleetPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t.fleet.title}</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{t.fleet.subtitle}</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-eco-forest dark:text-emerald-50">
+            {t.fleet.title}
+          </h1>
+          <p className="text-sm text-eco-muted dark:text-emerald-200/75 mt-0.5">
+            {t.fleet.subtitle}
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -125,7 +140,7 @@ export function FleetPage() {
             disabled={!canCreateVehicle}
             title={!canCreateVehicle ? t.fleet.noPermission : undefined}
             onClick={() => setShowAddVehicle((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             <Plus className="w-4 h-4" />
             {t.fleet.addVehicle}
@@ -138,7 +153,7 @@ export function FleetPage() {
               setActiveTab('fuel');
               setShowAddFuel((v) => !v);
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-600 text-white hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white hover:bg-sky-500 shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             <Fuel className="w-4 h-4" />
             {t.fleet.logFuel}
@@ -147,14 +162,14 @@ export function FleetPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-obsidian-700 pb-2">
+      <div className="flex items-center gap-2 border-b border-emerald-200/80 dark:border-pine-700 pb-2.5">
         <button
           type="button"
           onClick={() => setActiveTab('vehicles')}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
             activeTab === 'vehicles'
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-              : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-obsidian-800'
+              ? 'bg-emerald-600 text-white shadow-xs'
+              : 'text-eco-muted dark:text-emerald-200/80 hover:bg-emerald-50 dark:hover:bg-pine-800'
           }`}
         >
           <Truck className="w-4 h-4" />
@@ -163,10 +178,10 @@ export function FleetPage() {
         <button
           type="button"
           onClick={() => setActiveTab('fuel')}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
             activeTab === 'fuel'
-              ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30'
-              : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-obsidian-800'
+              ? 'bg-sky-600 text-white shadow-xs'
+              : 'text-eco-muted dark:text-emerald-200/80 hover:bg-sky-50 dark:hover:bg-pine-800'
           }`}
         >
           <Fuel className="w-4 h-4" />
@@ -178,24 +193,24 @@ export function FleetPage() {
       {showAddVehicle && canCreateVehicle && (
         <form
           onSubmit={handleCreateVehicle}
-          className="rounded-2xl border border-emerald-500/30 bg-white dark:bg-obsidian-900 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end"
+          className="rounded-2xl border border-emerald-300 dark:border-emerald-500/40 bg-white dark:bg-pine-900 p-4 shadow-civic grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end"
         >
           <label className="text-xs space-y-1">
-            <span className="font-medium">{t.fleet.plate}</span>
+            <span className="font-semibold">{t.fleet.plate}</span>
             <input
               required
               placeholder="88412-A-6"
               value={plateNumber}
               onChange={(e) => setPlateNumber(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs"
+              className="w-full px-3 py-2 rounded-xl bg-eco-mist dark:bg-pine-800 border border-emerald-200 dark:border-pine-700 text-xs"
             />
           </label>
           <label className="text-xs space-y-1">
-            <span className="font-medium">{t.fleet.type}</span>
+            <span className="font-semibold">{t.fleet.type}</span>
             <select
               value={vehicleTypeId || vehicleTypes[0]?.id || ''}
               onChange={(e) => setVehicleTypeId(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs"
+              className="w-full px-3 py-2 rounded-xl bg-eco-mist dark:bg-pine-800 border border-emerald-200 dark:border-pine-700 text-xs"
             >
               {vehicleTypes.map((vt) => (
                 <option key={vt.id} value={vt.id}>
@@ -205,11 +220,11 @@ export function FleetPage() {
             </select>
           </label>
           <label className="text-xs space-y-1">
-            <span className="font-medium">{t.fleet.status}</span>
+            <span className="font-semibold">{t.fleet.status}</span>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as VehicleStatus)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs"
+              className="w-full px-3 py-2 rounded-xl bg-eco-mist dark:bg-pine-800 border border-emerald-200 dark:border-pine-700 text-xs"
             >
               <option value="ACTIVE">ACTIVE</option>
               <option value="MAINTENANCE">MAINTENANCE</option>
@@ -217,30 +232,30 @@ export function FleetPage() {
             </select>
           </label>
           <label className="text-xs space-y-1">
-            <span className="font-medium">{t.fleet.mileage}</span>
+            <span className="font-semibold">{t.fleet.mileage}</span>
             <input
               type="number"
               min={0}
               required
               value={currentMileage}
               onChange={(e) => setCurrentMileage(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs"
+              className="w-full px-3 py-2 rounded-xl bg-eco-mist dark:bg-pine-800 border border-emerald-200 dark:border-pine-700 text-xs"
             />
           </label>
           <label className="text-xs space-y-1">
-            <span className="font-medium">{t.fleet.fuelCap}</span>
+            <span className="font-semibold">{t.fleet.fuelCap}</span>
             <input
               type="number"
               min={10}
               required
               value={fuelCapacity}
               onChange={(e) => setFuelCapacity(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs"
+              className="w-full px-3 py-2 rounded-xl bg-eco-mist dark:bg-pine-800 border border-emerald-200 dark:border-pine-700 text-xs"
             />
           </label>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500"
+            className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500"
           >
             Save
           </button>
@@ -251,14 +266,14 @@ export function FleetPage() {
       {showAddFuel && canUpdateVehicle && (
         <form
           onSubmit={handleCreateFuel}
-          className="rounded-2xl border border-cyan-500/30 bg-white dark:bg-obsidian-900 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+          className="rounded-2xl border border-sky-300 dark:border-sky-500/40 bg-white dark:bg-pine-900 p-4 shadow-civic grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
         >
           <label className="text-xs space-y-1">
-            <span className="font-medium">{t.fleet.plate}</span>
+            <span className="font-semibold">{t.fleet.plate}</span>
             <select
               value={fuelVehicleId || vehicles[0]?.id || ''}
               onChange={(e) => setFuelVehicleId(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs"
+              className="w-full px-3 py-2 rounded-xl bg-eco-sky dark:bg-pine-800 border border-sky-200 dark:border-pine-700 text-xs"
             >
               {vehicles.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -268,7 +283,7 @@ export function FleetPage() {
             </select>
           </label>
           <label className="text-xs space-y-1">
-            <span className="font-medium">{t.fleet.liters}</span>
+            <span className="font-semibold">{t.fleet.liters}</span>
             <input
               type="number"
               step="0.1"
@@ -276,11 +291,11 @@ export function FleetPage() {
               required
               value={liters}
               onChange={(e) => setLiters(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs"
+              className="w-full px-3 py-2 rounded-xl bg-eco-sky dark:bg-pine-800 border border-sky-200 dark:border-pine-700 text-xs"
             />
           </label>
           <label className="text-xs space-y-1">
-            <span className="font-medium">{t.fleet.costMad}</span>
+            <span className="font-semibold">{t.fleet.costMad}</span>
             <input
               type="number"
               step="0.5"
@@ -288,23 +303,23 @@ export function FleetPage() {
               required
               value={cost}
               onChange={(e) => setCost(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs"
+              className="w-full px-3 py-2 rounded-xl bg-eco-sky dark:bg-pine-800 border border-sky-200 dark:border-pine-700 text-xs"
             />
           </label>
           <label className="text-xs space-y-1">
-            <span className="font-medium">{t.fleet.odometer}</span>
+            <span className="font-semibold">{t.fleet.odometer}</span>
             <input
               type="number"
               min={0}
               required
               value={odometer}
               onChange={(e) => setOdometer(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs"
+              className="w-full px-3 py-2 rounded-xl bg-eco-sky dark:bg-pine-800 border border-sky-200 dark:border-pine-700 text-xs"
             />
           </label>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-cyan-600 text-white text-xs font-semibold hover:bg-cyan-500"
+            className="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-500"
           >
             Record Fuel
           </button>
@@ -316,18 +331,18 @@ export function FleetPage() {
           {/* Filters */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative flex-1 min-w-[220px] max-w-sm">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-emerald-600/70 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t.fleet.searchPlaceholder}
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 text-xs"
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-pine-900 border border-emerald-200/80 dark:border-pine-700 text-xs shadow-xs"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 text-xs"
+              className="px-3 py-2 rounded-xl bg-white dark:bg-pine-900 border border-emerald-200/80 dark:border-pine-700 text-xs shadow-xs"
             >
               <option value="ALL">{t.fleet.allStatuses}</option>
               <option value="ACTIVE">ACTIVE</option>
@@ -337,93 +352,115 @@ export function FleetPage() {
             </select>
           </div>
 
-          {/* Vehicles Table */}
-          <div className="rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 dark:border-obsidian-700 text-slate-500 dark:text-slate-400">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">{t.fleet.plate}</th>
-                  <th className="px-4 py-3 font-semibold">{t.fleet.type}</th>
-                  <th className="px-4 py-3 font-semibold">{t.fleet.status}</th>
-                  <th className="px-4 py-3 font-semibold">{t.fleet.mileage}</th>
-                  <th className="px-4 py-3 font-semibold">{t.fleet.fuelCap}</th>
-                  <th className="px-4 py-3 font-semibold text-right">{t.fleet.actions}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-obsidian-800">
-                {filteredVehicles.map((v) => (
-                  <tr key={v.id} className="hover:bg-slate-50 dark:hover:bg-obsidian-800/50">
-                    <td className="px-4 py-3 font-mono font-bold">{v.plateNumber}</td>
-                    <td className="px-4 py-3 capitalize">
-                      {v.vehicleType.name} ({Number(v.vehicleType.capacityKg).toLocaleString()} kg)
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={v.status} />
-                    </td>
-                    <td className="px-4 py-3 font-mono">
-                      {Number(v.currentMileage).toLocaleString()} km
-                    </td>
-                    <td className="px-4 py-3 font-mono">{Number(v.fuelCapacity)} L</td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center gap-2">
-                        <select
-                          disabled={!canUpdateVehicle}
-                          title={!canUpdateVehicle ? t.fleet.noPermission : undefined}
-                          value={v.status}
-                          onChange={(e) =>
-                            void handleStatusChange(v.id, e.target.value as VehicleStatus)
-                          }
-                          className="px-2 py-1 rounded-lg bg-slate-100 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-[11px] disabled:opacity-40"
-                        >
-                          <option value="ACTIVE">ACTIVE</option>
-                          <option value="MAINTENANCE">MAINTENANCE</option>
-                          <option value="OFFLINE">OFFLINE</option>
-                          <option value="RETIRED">RETIRED</option>
-                        </select>
-                        <button
-                          type="button"
-                          disabled={!canDeleteVehicle}
-                          title={!canDeleteVehicle ? t.fleet.noPermission : 'Soft delete'}
-                          onClick={() => void handleDeleteVehicle(v.id, v.plateNumber)}
-                          className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/15 disabled:opacity-30 disabled:cursor-not-allowed"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+          {/* Visual Fleet Truck Cards Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {filteredVehicles.map((v) => (
+              <div
+                key={v.id}
+                className="rounded-2xl border border-emerald-200/80 dark:border-pine-700 bg-white dark:bg-pine-900 overflow-hidden shadow-civic flex flex-col justify-between"
+              >
+                {/* Illustrated Municipal Truck Header */}
+                <div className="px-4 pt-4 pb-3 bg-gradient-to-br from-eco-mist via-white to-eco-sky dark:from-pine-800 dark:via-pine-900 dark:to-pine-800/80 border-b border-emerald-100 dark:border-pine-700/80">
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div>
+                      <div className="font-mono font-extrabold text-base text-eco-forest dark:text-emerald-50">
+                        {v.plateNumber}
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      <div className="text-xs font-semibold capitalize text-eco-muted dark:text-emerald-200/75">
+                        {v.vehicleType.name.replace(/-/g, ' ')} &bull;{' '}
+                        {Number(v.vehicleType.capacityKg).toLocaleString()} kg
+                      </div>
+                    </div>
+                    <StatusBadge status={v.status} />
+                  </div>
+
+                  <div className="flex items-center justify-center py-1">
+                    <img
+                      src={getTruckIllustration(v.vehicleType.name)}
+                      alt={`${v.vehicleType.name} municipal truck`}
+                      className="h-20 w-auto object-contain drop-shadow-xs"
+                    />
+                  </div>
+                </div>
+
+                {/* Specs & Controls */}
+                <div className="p-4 space-y-3">
+                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                    <div className="p-2.5 rounded-xl bg-eco-mist/80 dark:bg-pine-800/70 border border-emerald-100 dark:border-pine-700">
+                      <div className="text-[10px] font-semibold text-eco-muted dark:text-emerald-200/70 flex items-center gap-1">
+                        <Gauge className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                        {t.fleet.mileage}
+                      </div>
+                      <div className="font-mono font-bold mt-0.5">
+                        {Number(v.currentMileage).toLocaleString()} km
+                      </div>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-eco-sky/80 dark:bg-pine-800/70 border border-sky-100 dark:border-pine-700">
+                      <div className="text-[10px] font-semibold text-eco-muted dark:text-emerald-200/70 flex items-center gap-1">
+                        <Fuel className="w-3 h-3 text-sky-600 dark:text-sky-400" />
+                        {t.fleet.fuelCap}
+                      </div>
+                      <div className="font-mono font-bold mt-0.5">{Number(v.fuelCapacity)} L</div>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-emerald-100 dark:border-pine-800 flex items-center justify-between gap-2">
+                    <select
+                      disabled={!canUpdateVehicle}
+                      title={!canUpdateVehicle ? t.fleet.noPermission : undefined}
+                      value={v.status}
+                      onChange={(e) =>
+                        void handleStatusChange(v.id, e.target.value as VehicleStatus)
+                      }
+                      className="px-2.5 py-1.5 rounded-xl bg-eco-mist dark:bg-pine-800 border border-emerald-200 dark:border-pine-700 text-[11px] font-semibold disabled:opacity-40"
+                    >
+                      <option value="ACTIVE">ACTIVE</option>
+                      <option value="MAINTENANCE">MAINTENANCE</option>
+                      <option value="OFFLINE">OFFLINE</option>
+                      <option value="RETIRED">RETIRED</option>
+                    </select>
+                    <button
+                      type="button"
+                      disabled={!canDeleteVehicle}
+                      title={!canDeleteVehicle ? t.fleet.noPermission : 'Soft delete'}
+                      onClick={() => void handleDeleteVehicle(v.id, v.plateNumber)}
+                      className="p-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       ) : (
         /* Fuel Logs Table */
-        <div className="rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 overflow-x-auto">
+        <div className="rounded-2xl border border-sky-200/80 dark:border-pine-700 bg-white dark:bg-pine-900 shadow-civic overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-obsidian-700 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-sky-100 dark:border-pine-700 bg-eco-sky/60 dark:bg-pine-800/60 text-eco-muted dark:text-emerald-200/80">
               <tr>
-                <th className="px-4 py-3 font-semibold">{t.fleet.plate}</th>
-                <th className="px-4 py-3 font-semibold">{t.fleet.liters}</th>
-                <th className="px-4 py-3 font-semibold">{t.fleet.costMad}</th>
-                <th className="px-4 py-3 font-semibold">{t.fleet.odometer}</th>
-                <th className="px-4 py-3 font-semibold">{t.fleet.loggedAt}</th>
+                <th className="px-4 py-3 font-bold">{t.fleet.plate}</th>
+                <th className="px-4 py-3 font-bold">{t.fleet.liters}</th>
+                <th className="px-4 py-3 font-bold">{t.fleet.costMad}</th>
+                <th className="px-4 py-3 font-bold">{t.fleet.odometer}</th>
+                <th className="px-4 py-3 font-bold">{t.fleet.loggedAt}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-obsidian-800">
+            <tbody className="divide-y divide-emerald-100 dark:divide-pine-800">
               {fuelLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-obsidian-800/50">
+                <tr key={log.id} className="hover:bg-eco-mist/60 dark:hover:bg-pine-800/50">
                   <td className="px-4 py-3 font-mono font-bold">
                     {log.vehicle?.plateNumber ?? log.vehicleId}
                   </td>
                   <td className="px-4 py-3 font-mono">{Number(log.liters).toFixed(1)} L</td>
-                  <td className="px-4 py-3 font-mono font-semibold text-amber-600 dark:text-amber-400">
+                  <td className="px-4 py-3 font-mono font-bold text-amber-700 dark:text-amber-400">
                     {Number(log.cost).toLocaleString()} MAD
                   </td>
                   <td className="px-4 py-3 font-mono">
                     {Number(log.odometerReading).toLocaleString()} km
                   </td>
-                  <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
+                  <td className="px-4 py-3 text-eco-muted dark:text-emerald-200/70">
                     {new Date(log.loggedAt).toLocaleString()}
                   </td>
                 </tr>

@@ -123,8 +123,12 @@ export function RoutesPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t.routes.title}</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{t.routes.subtitle}</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-eco-forest dark:text-emerald-50">
+            {t.routes.title}
+          </h1>
+          <p className="text-sm text-eco-muted dark:text-emerald-200/75 mt-0.5">
+            {t.routes.subtitle}
+          </p>
         </div>
 
         <button
@@ -132,7 +136,7 @@ export function RoutesPage() {
           disabled={!canCreate}
           title={!canCreate ? t.fleet.noPermission : undefined}
           onClick={() => setShowBuilder((v) => !v)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <Plus className="w-4 h-4" />
           {t.routes.createRoute}
@@ -143,25 +147,25 @@ export function RoutesPage() {
       {showBuilder && canCreate && (
         <form
           onSubmit={handleCreateRoute}
-          className="rounded-2xl border border-emerald-500/30 bg-white dark:bg-obsidian-900 p-5 space-y-4"
+          className="rounded-2xl border border-emerald-300 dark:border-emerald-500/40 bg-white dark:bg-pine-900 p-5 shadow-civic space-y-4"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <label className="text-xs space-y-1">
-              <span className="font-medium">{t.routes.routeName}</span>
+              <span className="font-semibold">{t.routes.routeName}</span>
               <input
                 required
                 placeholder="Anfa Express Circuit"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs"
+                className="w-full px-3 py-2 rounded-xl bg-eco-mist dark:bg-pine-800 border border-emerald-200 dark:border-pine-700 text-xs"
               />
             </label>
             <label className="text-xs space-y-1">
-              <span className="font-medium">{t.routes.vehicle}</span>
+              <span className="font-semibold">{t.routes.vehicle}</span>
               <select
                 value={vehicleId || activeVehicles[0]?.id || ''}
                 onChange={(e) => setVehicleId(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs"
+                className="w-full px-3 py-2 rounded-xl bg-eco-mist dark:bg-pine-800 border border-emerald-200 dark:border-pine-700 text-xs"
               >
                 {activeVehicles.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -171,11 +175,11 @@ export function RoutesPage() {
               </select>
             </label>
             <label className="text-xs space-y-1">
-              <span className="font-medium">{t.routes.driver}</span>
+              <span className="font-semibold">{t.routes.driver}</span>
               <select
                 value={driverId || activeDrivers[0]?.id || ''}
                 onChange={(e) => setDriverId(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs"
+                className="w-full px-3 py-2 rounded-xl bg-eco-mist dark:bg-pine-800 border border-emerald-200 dark:border-pine-700 text-xs"
               >
                 {activeDrivers.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -185,30 +189,30 @@ export function RoutesPage() {
               </select>
             </label>
             <label className="text-xs space-y-1">
-              <span className="font-medium">{t.routes.shift}</span>
+              <span className="font-semibold">{t.routes.shift}</span>
               <select
                 value={shift}
                 onChange={(e) => setShift(e.target.value as Shift)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs"
+                className="w-full px-3 py-2 rounded-xl bg-eco-mist dark:bg-pine-800 border border-emerald-200 dark:border-pine-700 text-xs"
               >
                 <option value="MORNING">MORNING</option>
                 <option value="EVENING">EVENING</option>
               </select>
             </label>
             <label className="text-xs space-y-1">
-              <span className="font-medium">{t.routes.date}</span>
+              <span className="font-semibold">{t.routes.date}</span>
               <input
                 type="date"
                 required
                 value={scheduledDate}
                 onChange={(e) => setScheduledDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs"
+                className="w-full px-3 py-2 rounded-xl bg-eco-mist dark:bg-pine-800 border border-emerald-200 dark:border-pine-700 text-xs"
               />
             </label>
           </div>
 
           <div className="space-y-2">
-            <div className="text-xs font-semibold">
+            <div className="text-xs font-bold">
               {t.routes.selectStops} ({selectedStops.length})
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 max-h-44 overflow-y-auto p-1">
@@ -222,10 +226,10 @@ export function RoutesPage() {
                       key={c.id}
                       type="button"
                       onClick={() => toggleStop(c.id)}
-                      className={`p-2 rounded-xl border text-left text-xs transition-colors flex items-center justify-between ${
+                      className={`p-2.5 rounded-xl border text-left text-xs transition-colors flex items-center justify-between ${
                         selected
-                          ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300'
-                          : 'bg-slate-50 dark:bg-obsidian-800 border-slate-200 dark:border-obsidian-700'
+                          ? 'bg-emerald-50 border-emerald-500 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200'
+                          : 'bg-eco-mist/70 dark:bg-pine-800 border-emerald-200/70 dark:border-pine-700'
                       }`}
                     >
                       <div>
@@ -248,7 +252,7 @@ export function RoutesPage() {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500"
+              className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500"
             >
               Create Route & Stops
             </button>
@@ -266,25 +270,27 @@ export function RoutesPage() {
           return (
             <div
               key={route.id}
-              className="rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-5 space-y-4"
+              className="rounded-2xl border border-emerald-200/80 dark:border-pine-700 bg-white dark:bg-pine-900 p-5 shadow-civic space-y-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2.5">
-                    <RouteIcon className="w-4 h-4 text-cyan-500" />
-                    <h2 className="font-bold text-base">{route.name}</h2>
+                    <RouteIcon className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                    <h2 className="font-extrabold text-base text-eco-forest dark:text-emerald-50">
+                      {route.name}
+                    </h2>
                     <StatusBadge status={route.status} />
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap gap-3">
+                  <div className="text-xs text-eco-muted dark:text-emerald-200/75 flex flex-wrap gap-3">
                     <span>
                       Vehicle:{' '}
-                      <strong className="font-mono text-slate-700 dark:text-slate-200">
+                      <strong className="font-mono text-eco-forest dark:text-emerald-100">
                         {route.vehicle?.plateNumber ?? route.vehicleId}
                       </strong>
                     </span>
                     <span>
                       Driver:{' '}
-                      <strong className="text-slate-700 dark:text-slate-200">
+                      <strong className="text-eco-forest dark:text-emerald-100">
                         {route.driver
                           ? `${route.driver.firstName} ${route.driver.lastName}`
                           : route.driverId}
@@ -303,7 +309,7 @@ export function RoutesPage() {
                       disabled={!canUpdate}
                       title={!canUpdate ? t.fleet.noPermission : 'PLANNED → IN_PROGRESS'}
                       onClick={() => void handleTransition(route.id, 'IN_PROGRESS')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white hover:bg-cyan-500 disabled:opacity-40"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white hover:bg-sky-500 disabled:opacity-40"
                     >
                       <Play className="w-3.5 h-3.5" />
                       {t.routes.startRoute}
@@ -316,7 +322,7 @@ export function RoutesPage() {
                       disabled={!canUpdate}
                       title={!canUpdate ? t.fleet.noPermission : 'IN_PROGRESS → COMPLETED'}
                       onClick={() => void handleTransition(route.id, 'COMPLETED')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-40"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-40"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       {t.routes.completeRoute}
@@ -329,7 +335,7 @@ export function RoutesPage() {
                       disabled={!canUpdate}
                       title={!canUpdate ? t.fleet.noPermission : 'Transition → CANCELLED'}
                       onClick={() => void handleTransition(route.id, 'CANCELLED')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 disabled:opacity-40"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30 disabled:opacity-40"
                     >
                       <XCircle className="w-3.5 h-3.5" />
                       {t.routes.cancelRoute}
@@ -337,7 +343,7 @@ export function RoutesPage() {
                   )}
 
                   {isTerminal && (
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-[11px] font-mono text-eco-muted dark:text-emerald-200/60">
                       {t.routes.terminalState}
                     </span>
                   )}
@@ -353,7 +359,7 @@ export function RoutesPage() {
                           : 'Delete route'
                     }
                     onClick={() => void handleDelete(route.id)}
-                    className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/15 disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="p-1.5 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -361,7 +367,7 @@ export function RoutesPage() {
               </div>
 
               {/* Ordered Stops List */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-2 border-t border-slate-200 dark:border-obsidian-800">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-3 border-t border-emerald-100 dark:border-pine-800">
                 {route.stops.map((stop) => {
                   const stopLocked = !isInProgress || stop.status !== 'PENDING' || !canUpdate;
                   const lockReason = !canUpdate
@@ -375,21 +381,23 @@ export function RoutesPage() {
                   return (
                     <div
                       key={stop.id}
-                      className="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 flex items-center justify-between gap-2"
+                      className="p-3 rounded-xl bg-eco-mist/70 dark:bg-pine-800 border border-emerald-200/70 dark:border-pine-700 flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="w-5 h-5 rounded-full bg-slate-200 dark:bg-obsidian-700 text-[10px] font-bold flex items-center justify-center shrink-0">
+                          <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-pine-700 dark:text-emerald-200 text-[10px] font-extrabold flex items-center justify-center shrink-0">
                             {stop.sequenceOrder}
                           </span>
-                          <span className="font-mono font-semibold text-xs truncate">
+                          <span className="font-mono font-bold text-xs truncate">
                             {stop.container?.code ?? stop.containerId}
                           </span>
                         </div>
                         <div className="mt-1 flex items-center gap-2">
                           <StatusBadge status={stop.status} />
                           {stop.container?.zone && (
-                            <span className="text-[10px] text-slate-500">{stop.container.zone}</span>
+                            <span className="text-[10px] text-eco-muted dark:text-emerald-200/70">
+                              {stop.container.zone}
+                            </span>
                           )}
                         </div>
                       </div>
@@ -402,7 +410,7 @@ export function RoutesPage() {
                           onClick={() =>
                             void handleStopUpdate(route.id, stop.id, stop.containerId, 'COLLECTED')
                           }
-                          className="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                           {t.routes.markCollected}
                         </button>
@@ -413,7 +421,7 @@ export function RoutesPage() {
                           onClick={() =>
                             void handleStopUpdate(route.id, stop.id, stop.containerId, 'MISSED')
                           }
-                          className="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30 disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                           {t.routes.markMissed}
                         </button>

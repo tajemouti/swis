@@ -21,7 +21,7 @@ function getInitialTheme(): ThemeMode {
     const saved = window.localStorage.getItem('swis_theme');
     if (saved === 'light' || saved === 'dark') return saved;
   }
-  return 'dark';
+  return 'light';
 }
 
 function getInitialLang(): LangCode {

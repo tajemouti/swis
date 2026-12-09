@@ -6,6 +6,7 @@ import {
   ExternalLink,
   GitBranch,
   LayoutDashboard,
+  Leaf,
   MapPin,
   Menu,
   Moon,
@@ -117,32 +118,33 @@ export function AppShell({ children }: AppShellProps) {
   ];
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100">
+    <div className="min-h-screen flex bg-gradient-to-br from-eco-mist via-white to-eco-sky text-eco-forest dark:from-pine-950 dark:via-pine-950 dark:to-pine-900 dark:text-emerald-50">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/60 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-30 bg-pine-950/50 backdrop-blur-xs lg:hidden"
           onClick={() => dispatch(setSidebarOpen(false))}
         />
       )}
 
-      {/* Sidebar */}
+      {/* Daylight Eco-Civic Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 flex flex-col border-r border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 transition-transform duration-200 ${
+        className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 flex flex-col border-r border-emerald-200/80 dark:border-pine-700 bg-white/95 dark:bg-pine-900/95 backdrop-blur-md transition-transform duration-200 shadow-civic lg:shadow-none ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-obsidian-700">
+        <div className="h-16 px-4 flex items-center justify-between border-b border-emerald-100 dark:border-pine-700 bg-gradient-to-r from-emerald-50/70 to-sky-50/60 dark:from-pine-900 dark:to-pine-800/60">
           <div className="flex items-center gap-2.5">
-            <img src="/favicon.svg" alt="SWIS" className="w-8 h-8 rounded-lg" />
+            <img src="/favicon.svg" alt="SWIS" className="w-9 h-9 rounded-xl shadow-xs" />
             <div>
-              <div className="font-bold tracking-tight text-sm flex items-center gap-1.5">
+              <div className="font-extrabold tracking-tight text-sm flex items-center gap-1.5 text-eco-forest dark:text-emerald-50">
                 SWIS
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                  v6
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                  <Leaf className="w-2.5 h-2.5" />
+                  Eco
                 </span>
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+              <div className="text-[11px] text-eco-muted dark:text-emerald-200/70 leading-tight">
                 {t.brandSubtitle}
               </div>
             </div>
@@ -150,14 +152,14 @@ export function AppShell({ children }: AppShellProps) {
           <button
             type="button"
             onClick={() => dispatch(setSidebarOpen(false))}
-            className="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-obsidian-800"
+            className="lg:hidden p-1.5 rounded-xl hover:bg-emerald-50 dark:hover:bg-pine-800"
             aria-label="Close sidebar"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -167,10 +169,10 @@ export function AppShell({ children }: AppShellProps) {
                 end={item.end}
                 onClick={() => dispatch(setSidebarOpen(false))}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                     isActive
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-obsidian-800 border border-transparent'
+                      ? 'bg-gradient-to-r from-emerald-600 to-sky-600 text-white shadow-civic'
+                      : 'text-eco-muted dark:text-emerald-100/80 hover:bg-emerald-50/80 dark:hover:bg-pine-800 hover:text-emerald-800 dark:hover:text-emerald-200'
                   }`
                 }
               >
@@ -182,16 +184,16 @@ export function AppShell({ children }: AppShellProps) {
         </nav>
 
         {/* Active RBAC Profile Card */}
-        <div className="p-3 border-t border-slate-200 dark:border-obsidian-700">
-          <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-obsidian-800/90 border border-slate-200 dark:border-obsidian-700">
-            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+        <div className="p-3 border-t border-emerald-100 dark:border-pine-700">
+          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50 to-sky-50 dark:from-pine-800 dark:to-pine-800/70 border border-emerald-200/70 dark:border-pine-700">
+            <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span className="truncate">{user.role.replace(/_/g, ' ')}</span>
             </div>
-            <div className="text-xs font-medium mt-1 truncate">
+            <div className="text-xs font-semibold mt-1 truncate text-eco-forest dark:text-emerald-50">
               {user.firstName} {user.lastName}
             </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-mono">
+            <div className="text-[11px] text-eco-muted dark:text-emerald-200/70 mt-0.5 font-mono">
               {user.permissions.length} {t.topbar.permsCount}
             </div>
           </div>
@@ -201,12 +203,12 @@ export function AppShell({ children }: AppShellProps) {
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="sticky top-0 z-20 min-h-16 px-4 lg:px-6 py-2 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-obsidian-700 bg-white/90 dark:bg-obsidian-900/90 backdrop-blur-md">
+        <header className="sticky top-0 z-20 min-h-16 px-4 lg:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-emerald-200/70 dark:border-pine-700 bg-white/85 dark:bg-pine-900/90 backdrop-blur-md">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => dispatch(setSidebarOpen(true))}
-              className="lg:hidden p-2 rounded-lg border border-slate-200 dark:border-obsidian-700 hover:bg-slate-100 dark:hover:bg-obsidian-800"
+              className="lg:hidden p-2 rounded-xl border border-emerald-200 dark:border-pine-700 hover:bg-emerald-50 dark:hover:bg-pine-800"
               aria-label="Open menu"
             >
               <Menu className="w-4 h-4" />
@@ -214,15 +216,15 @@ export function AppShell({ children }: AppShellProps) {
 
             {/* Honest Mode Pill */}
             <div
-              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium border ${
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border ${
                 mode === 'live'
-                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                  : 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
+                  : 'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30'
               }`}
             >
               <span
                 className={`w-2 h-2 rounded-full ${
-                  mode === 'live' ? 'bg-emerald-400 animate-pulse' : 'bg-cyan-400 animate-pulse'
+                  mode === 'live' ? 'bg-emerald-500 animate-pulse' : 'bg-sky-500 animate-pulse'
                 }`}
               />
               <Activity className="w-3.5 h-3.5" />
@@ -232,9 +234,9 @@ export function AppShell({ children }: AppShellProps) {
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Instant RBAC Role Switcher */}
-            <label className="flex items-center gap-1.5 text-xs bg-slate-100 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 rounded-lg px-2.5 py-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span className="hidden sm:inline text-slate-500 dark:text-slate-400">
+            <label className="flex items-center gap-1.5 text-xs bg-eco-mist dark:bg-pine-800 border border-emerald-200/80 dark:border-pine-700 rounded-xl px-3 py-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span className="hidden sm:inline text-eco-muted dark:text-emerald-200/70">
                 {t.topbar.roleLabel}:
               </span>
               <select
@@ -250,10 +252,10 @@ export function AppShell({ children }: AppShellProps) {
                   );
                 }}
                 aria-label="Switch RBAC role"
-                className="bg-transparent font-semibold text-xs focus:outline-none cursor-pointer"
+                className="bg-transparent font-bold text-xs text-eco-forest dark:text-emerald-50 focus:outline-none cursor-pointer"
               >
                 {ALL_ROLES.map((role) => (
-                  <option key={role} value={role} className="bg-white dark:bg-obsidian-900">
+                  <option key={role} value={role} className="bg-white dark:bg-pine-900">
                     {role.replace(/_/g, ' ')}
                   </option>
                 ))}
@@ -265,7 +267,7 @@ export function AppShell({ children }: AppShellProps) {
               <button
                 type="button"
                 onClick={handleResetDemo}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-obsidian-700 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-sky-200 dark:border-pine-700 bg-sky-50/60 dark:bg-pine-800 text-sky-800 dark:text-sky-300 hover:bg-sky-100/80 dark:hover:bg-pine-700 transition-colors"
                 title={t.topbar.resetDemo}
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -274,14 +276,14 @@ export function AppShell({ children }: AppShellProps) {
             )}
 
             {/* EN / FR Switcher */}
-            <div className="inline-flex rounded-lg border border-slate-200 dark:border-obsidian-700 overflow-hidden text-xs font-semibold">
+            <div className="inline-flex rounded-xl border border-emerald-200/80 dark:border-pine-700 overflow-hidden text-xs font-bold">
               <button
                 type="button"
                 onClick={() => dispatch(setLang('en'))}
                 className={`px-2.5 py-1.5 transition-colors ${
                   lang === 'en'
-                    ? 'bg-emerald-500 text-white'
-                    : 'bg-white dark:bg-obsidian-800 text-slate-600 dark:text-slate-300'
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-white dark:bg-pine-800 text-eco-muted dark:text-emerald-200'
                 }`}
               >
                 EN
@@ -291,8 +293,8 @@ export function AppShell({ children }: AppShellProps) {
                 onClick={() => dispatch(setLang('fr'))}
                 className={`px-2.5 py-1.5 transition-colors ${
                   lang === 'fr'
-                    ? 'bg-emerald-500 text-white'
-                    : 'bg-white dark:bg-obsidian-800 text-slate-600 dark:text-slate-300'
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-white dark:bg-pine-800 text-eco-muted dark:text-emerald-200'
                 }`}
               >
                 FR
@@ -303,13 +305,14 @@ export function AppShell({ children }: AppShellProps) {
             <button
               type="button"
               onClick={() => dispatch(toggleTheme())}
-              className="p-2 rounded-lg border border-slate-200 dark:border-obsidian-700 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition-colors"
+              className="p-2 rounded-xl border border-emerald-200/80 dark:border-pine-700 bg-white dark:bg-pine-800 hover:bg-emerald-50 dark:hover:bg-pine-700 transition-colors"
               aria-label="Toggle theme"
+              title={theme === 'dark' ? 'Switch to Eco Daylight' : 'Switch to Deep Pine Dark'}
             >
               {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
+                <Sun className="w-4 h-4 text-amber-300" />
               ) : (
-                <Moon className="w-4 h-4 text-slate-700" />
+                <Moon className="w-4 h-4 text-emerald-700" />
               )}
             </button>
           </div>
@@ -318,11 +321,11 @@ export function AppShell({ children }: AppShellProps) {
         {/* Page Content */}
         <main className="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto">{children}</main>
 
-        {/* Developer Branded Footer + PWA Install Button */}
-        <footer className="border-t border-slate-200 dark:border-obsidian-700 bg-white/80 dark:bg-obsidian-900/80 px-4 lg:px-6 py-3.5">
-          <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+        {/* Developer Branded Eco-Civic Footer + PWA Install Button */}
+        <footer className="border-t border-emerald-200/70 dark:border-pine-700 bg-white/85 dark:bg-pine-900/90 px-4 lg:px-6 py-3.5">
+          <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-eco-muted dark:text-emerald-200/75">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <span className="font-medium text-slate-700 dark:text-slate-200">
+              <span className="font-semibold text-eco-forest dark:text-emerald-50">
                 {t.footer.builtBy}
               </span>
               <span>&bull;</span>
@@ -330,7 +333,7 @@ export function AppShell({ children }: AppShellProps) {
                 href="https://ajrass.vercel.app"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 hover:underline"
+                className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
               >
                 {t.footer.portfolio}
                 <ExternalLink className="w-3 h-3" />
@@ -340,7 +343,7 @@ export function AppShell({ children }: AppShellProps) {
                 href="https://github.com/tajemouti"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-cyan-600 dark:text-cyan-400 hover:underline"
+                className="inline-flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-400 hover:underline"
               >
                 <GitBranch className="w-3 h-3" />
                 {t.footer.github}
@@ -352,28 +355,28 @@ export function AppShell({ children }: AppShellProps) {
                 <button
                   type="button"
                   onClick={handleInstallClick}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-semibold bg-gradient-to-r from-emerald-600 to-sky-600 text-white hover:from-emerald-500 hover:to-sky-500 shadow-xs transition-all"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>{t.footer.installApp}</span>
                 </button>
 
                 {installPopoverOpen && (
-                  <div className="absolute right-0 bottom-full mb-2 w-72 p-3.5 rounded-xl bg-white dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 shadow-xl z-50 text-left">
+                  <div className="absolute right-0 bottom-full mb-2 w-72 p-3.5 rounded-2xl bg-white dark:bg-pine-800 border border-emerald-200 dark:border-pine-700 shadow-civic-lg z-50 text-left">
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-semibold text-slate-900 dark:text-slate-100">
+                      <span className="font-bold text-eco-forest dark:text-emerald-50">
                         {t.footer.installTitle}
                       </span>
                       <button
                         type="button"
                         onClick={() => setInstallPopoverOpen(false)}
-                        className="p-0.5 rounded hover:bg-slate-100 dark:hover:bg-obsidian-700"
+                        className="p-0.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-pine-700"
                         aria-label="Close"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                    <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                    <p className="text-[11px] leading-relaxed text-eco-muted dark:text-emerald-100/80">
                       {t.footer.installHint}
                     </p>
                   </div>
@@ -389,12 +392,12 @@ export function AppShell({ children }: AppShellProps) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg border flex items-center justify-between gap-3 ${
+            className={`px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-civic-lg border flex items-center justify-between gap-3 ${
               toast.type === 'error'
                 ? 'bg-rose-600 text-white border-rose-500'
                 : toast.type === 'success'
                   ? 'bg-emerald-600 text-white border-emerald-500'
-                  : 'bg-obsidian-800 text-slate-100 border-obsidian-700'
+                  : 'bg-sky-700 text-white border-sky-600'
             }`}
           >
             <span>{toast.text}</span>

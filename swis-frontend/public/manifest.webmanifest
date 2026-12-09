@@ -4,8 +4,8 @@
   "description": "Enterprise municipal solid waste collection monitoring, live GPS telemetry, and PostGIS spatial operations dashboard.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#070b11",
-  "theme_color": "#0c131d",
+  "background_color": "#F2FAF7",
+  "theme_color": "#059669",
   "orientation": "any",
   "icons": [
     {
