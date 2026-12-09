@@ -11,6 +11,8 @@ import { driversRoutes } from '@features/drivers/drivers.routes';
 import { gpsTrackingRoutes } from '@features/gps-tracking/gps-tracking.routes';
 import { containersRoutes } from '@features/containers/containers.routes';
 import { routesManagementRoutes } from '@features/routes-management/routes.routes';
+import { maintenanceRoutes } from '@features/maintenance/maintenance.routes';
+import { fuelLogsRoutes } from '@features/fuel-logs/fuel-logs.routes';
 
 export function createApp(): Application {
   const app = express();
@@ -36,6 +38,8 @@ export function createApp(): Application {
   app.use('/api/v1/tracking', gpsTrackingRoutes);
   app.use('/api/v1/containers', containersRoutes);
   app.use('/api/v1/routes', routesManagementRoutes);
+  app.use('/api/v1/maintenance', maintenanceRoutes);
+  app.use('/api/v1/fuel-logs', fuelLogsRoutes);
 
   // 404 handler for unmatched routes
   app.use((_req, res) => {

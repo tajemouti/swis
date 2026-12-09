@@ -6,14 +6,39 @@ import { validateRequest } from '@shared/middlewares/validate-request.middleware
 import { asyncHandler } from '@shared/utils/async-handler';
 import {
   createContainerSchema,
+  createRfidTagSchema,
   idParamSchema,
   listContainersQuerySchema,
+  nearbyQuerySchema,
   updateContainerSchema,
+  updateRfidTagSchema,
 } from './containers.dto';
 
 const router = Router();
 
 router.use(authMiddleware);
+
+// Static/specific routes before dynamic ':id' to avoid path collisions.
+router.get(
+  '/nearby',
+  requirePermission('containers.read'),
+  validateRequest({ query: nearbyQuerySchema }),
+  asyncHandler(containersController.nearby),
+);
+
+router.post(
+  '/rfid-tags',
+  requirePermission('containers.create'),
+  validateRequest({ body: createRfidTagSchema }),
+  asyncHandler(containersController.attachRfidTag),
+);
+
+router.patch(
+  '/rfid-tags/:id',
+  requirePermission('containers.update'),
+  validateRequest({ params: idParamSchema, body: updateRfidTagSchema }),
+  asyncHandler(containersController.updateRfidTag),
+);
 
 router.get(
   '/',

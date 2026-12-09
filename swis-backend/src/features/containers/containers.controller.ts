@@ -26,4 +26,19 @@ export const containersController = {
     await containersService.delete(req.params.id);
     res.status(204).send();
   },
+
+  async nearby(req: Request, res: Response) {
+    const results = await containersService.findNearby(req.query as never);
+    res.status(200).json({ success: true, data: results });
+  },
+
+  async attachRfidTag(req: Request, res: Response) {
+    const tag = await containersService.attachRfidTag(req.body);
+    res.status(201).json({ success: true, data: tag });
+  },
+
+  async updateRfidTag(req: Request, res: Response) {
+    const tag = await containersService.setRfidTagActive(req.params.id, req.body.isActive);
+    res.status(200).json({ success: true, data: tag });
+  },
 };
