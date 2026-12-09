@@ -31,6 +31,16 @@ interface AdvisorInput {
   lang: 'en' | 'fr';
 }
 
+interface AdvisorFunctionResponse {
+  source?: 'gemini' | 'fallback';
+  configured?: boolean;
+  model?: string;
+  summary?: string;
+}
+
+const AI_ADVISOR_ENDPOINT = '/.netlify/functions/ai-advisor';
+const AI_ADVISOR_TIMEOUT_MS = 8000;
+
 export function runHeuristicAdvisor(input: AdvisorInput): AdvisorReport {
   const { vehicles, containers, routes, maintenance, lang } = input;
   const isFr = lang === 'fr';
@@ -147,51 +157,57 @@ export function runHeuristicAdvisor(input: AdvisorInput): AdvisorReport {
 }
 
 export async function generateAdvisorReport(input: AdvisorInput): Promise<AdvisorReport> {
-  const apiKey = (import.meta.env.VITE_GEMINI_API_KEY as string | undefined)?.trim();
-  const model =
-    (import.meta.env.VITE_GEMINI_MODEL as string | undefined)?.trim() || 'gemini-2.5-flash';
-
   const heuristic = runHeuristicAdvisor(input);
-  if (!apiKey) {
-    return heuristic;
-  }
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const critical = input.containers.filter((c) => c.status === 'ACTIVE' && c.fillLevel >= 80);
+  const topCriticalZones = Array.from(new Set(critical.map((c) => c.zone))).slice(0, 4);
+
+  const snapshot = {
+    activeVehicles: input.vehicles.filter((v) => v.status === 'ACTIVE').length,
+    totalVehicles: input.vehicles.length,
+    criticalContainers: critical.length,
+    damagedContainers: input.containers.filter((c) => c.status === 'DAMAGED').length,
+    totalContainers: input.containers.length,
+    inProgressRoutes: input.routes.filter((r) => r.status === 'IN_PROGRESS').length,
+    openMaintenance: input.maintenance.filter((m) => m.status !== 'COMPLETED').length,
+    overdueMaintenance: input.maintenance.filter(
+      (m) => m.status === 'SCHEDULED' && m.scheduledDate.slice(0, 10) < todayStr,
+    ).length,
+    topCriticalZones,
+  };
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), AI_ADVISOR_TIMEOUT_MS);
 
   try {
-    const prompt = [
-      `You are the SWIS municipal solid waste dispatch advisor for Casablanca, Morocco.`,
-      `Respond ONLY in ${input.lang === 'fr' ? 'French' : 'English'} with a concise 2-sentence executive summary.`,
-      `Context: ${input.vehicles.filter((v) => v.status === 'ACTIVE').length}/${input.vehicles.length} active vehicles,`,
-      `${input.containers.filter((c) => c.fillLevel >= 80).length} critical containers (>=80% fill),`,
-      `${input.routes.filter((r) => r.status === 'IN_PROGRESS').length} routes in progress,`,
-      `${input.maintenance.filter((m) => m.status !== 'COMPLETED').length} open maintenance orders.`,
-    ].join(' ');
-
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-        }),
-      },
-    );
+    const res = await fetch(AI_ADVISOR_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        locale: input.lang,
+        snapshot,
+      }),
+      signal: controller.signal,
+    });
 
     if (!res.ok) return heuristic;
-    const json = (await res.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const text = json.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    if (!text) return heuristic;
+
+    const json = (await res.json()) as AdvisorFunctionResponse;
+    if (json.source !== 'gemini' || !json.configured || !json.summary) {
+      return heuristic;
+    }
 
     return {
       ...heuristic,
       source: 'gemini',
-      modelLabel: `Gemini (${model})`,
-      summary: text,
+      modelLabel: `Gemini (${json.model || 'gemini-2.5-flash'})`,
+      summary: json.summary,
       generatedAt: new Date().toISOString(),
     };
   } catch {
     return heuristic;
+  } finally {
+    clearTimeout(timer);
   }
 }

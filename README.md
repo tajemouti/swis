@@ -30,7 +30,7 @@ Two independent projects with no shared root `package.json`:
   - **Routes & Stops:** Transactional route builder with strict `PLANNED → IN_PROGRESS → COMPLETED` (`CANCELLED` only from `PLANNED`/`IN_PROGRESS`) and single-pass stop marking while `IN_PROGRESS`.
   - **Maintenance Scheduler:** Strict `SCHEDULED → IN_PROGRESS → COMPLETED` workflow enforcing mandatory final `cost` validation before closing an order.
 - **AI Operations & Dispatch Advisor:**
-  - Analyzes critical container fill clusters, active fleet headroom, and overdue maintenance. Supports optional Gemini API (`VITE_GEMINI_API_KEY` / `VITE_GEMINI_MODEL`) with an instant **SWIS Deterministic Heuristic Engine** fallback requiring zero API keys.
+  - Analyzes critical container fill clusters, active fleet headroom, and overdue maintenance. Calls a server-side Netlify Function (`/.netlify/functions/ai-advisor`) backed by server-only `GEMINI_API_KEY` / `GEMINI_MODEL` environment variables, with an instant **SWIS Deterministic Heuristic Engine** fallback requiring zero API keys.
 - **Bilingual (`EN` / `FR`), Dark/Light Control-Room Theme & Full PWA:**
   - Installable standalone web app (`manifest.webmanifest` + safe `sw.js` bypassing `/api/*` and `/socket.io/*`) with a footer **Install App / Installer l'app** control.
 
@@ -75,7 +75,7 @@ npm run build
 
 ## Deployment (Netlify)
 
-The root [`netlify.toml`](./netlify.toml) is pre-configured to build and publish `swis-frontend/dist` with SPA fallback redirects and `SECRETS_SCAN_OMIT_KEYS = "VITE_GEMINI_MODEL"`.
+The root [`netlify.toml`](./netlify.toml) is pre-configured to build and publish `swis-frontend/dist` with serverless functions (`netlify/functions`), SPA fallback redirects (`force = false`), and `SECRETS_SCAN_OMIT_KEYS = "GEMINI_MODEL"`. To enable Gemini-powered summaries in production, set `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`) as server-side Netlify environment variables — never expose them with a `VITE_` prefix.
 
 ---
 
