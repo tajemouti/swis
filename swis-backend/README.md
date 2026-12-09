@@ -245,3 +245,108 @@ explaining the allowed transitions.
 - `npm run lint` / `npm run format`
 - `npm test`
 - `npm run prisma:studio` — visual DB browser
+
+## Sprint 5 — Full Containers (RFID + PostGIS), Maintenance, Fuel Logs
+
+Expands `Container` to its full design (RFID, capacity, collection
+frequency, real PostGIS geometry), and adds the Maintenance and Fuel Logs
+modules.
+
+### PostGIS — real geometry, not just lat/lng
+
+- `containers.geom` is a real `geometry(Point, 4326)` column (PostGIS),
+  kept in sync automatically by a **database trigger** — application code
+  never writes to `geom` directly, only `latitude`/`longitude`.
+- `GET /containers/nearby?lat&lng&radius` runs a raw SQL query
+  (`ST_DWithin` + `ST_Distance` on the `geography` cast, so `radius` is in
+  meters) and returns results ordered nearest-first.
+- **One manual step required** after the Prisma migration — see Setup
+  below. This is the only place in the project where a plain SQL file
+  supplements Prisma migrations, because Prisma's schema language can't
+  express triggers.
+
+### Containers module (full)
+- Adds: `capacityLiters`, `collectionFrequencyDays`, `lastCollectedAt`,
+  `status` (`ACTIVE`/`DAMAGED`/`REMOVED`)
+- RFID: `POST /containers/rfid-tags` (one tag per container, enforced
+  unique on both `tagUid` and `containerId`), `PATCH
+  /containers/rfid-tags/:id` to activate/deactivate
+
+### Maintenance module (`src/features/maintenance/`)
+- `MaintenanceType` (name + category: `PREVENTIVE`/`CORRECTIVE`) and
+  `Maintenance` records, linked to a vehicle.
+- Status state machine: `SCHEDULED → IN_PROGRESS → COMPLETED` (no
+  skipping, no reopening). Completing a record requires a `cost`.
+
+### Fuel Logs module (`src/features/fuel-logs/`)
+- Simple append-only log per vehicle: liters, cost, odometer reading,
+  timestamp. No update/delete — fuel logs are a historical record.
+- Uses `vehicles.read`/`vehicles.update` permissions (no separate
+  `fuel_logs` entry in the RBAC matrix — it's part of fleet management).
+
+### Setup (additive to Sprints 1–4)
+
+```bash
+npx prisma migrate dev --name add_containers_maintenance_fuel
+```
+
+Then run the manual SQL file **once** against your database (Prisma's
+`extensions = [postgis]` handles `CREATE EXTENSION`, but the sync trigger
+itself is plain SQL Prisma can't generate):
+
+```bash
+docker exec -i swis-postgres psql -U swis_user -d swis_db < prisma/manual-sql/sprint-5-postgis-sync.sql
+```
+
+(Adjust the container name / connection details if yours differ from the
+default `docker-compose.dev.yml`.)
+
+```bash
+npm run dev
+```
+
+### Try it
+
+```bash
+# Create a container (geom is populated automatically by the trigger)
+curl -X POST http://localhost:4000/api/v1/containers \
+  -H "Authorization: Bearer <accessToken>" \
+  -H "Content-Type: application/json" \
+  -d '{"code":"CTN-002","latitude":33.573,"longitude":-7.603,"zone":"Zone A","capacityLiters":1100}'
+
+# Find containers within 2km of a point
+curl "http://localhost:4000/api/v1/containers/nearby?lat=33.573&lng=-7.603&radius=2000" \
+  -H "Authorization: Bearer <accessToken>"
+
+# Attach an RFID tag
+curl -X POST http://localhost:4000/api/v1/containers/rfid-tags \
+  -H "Authorization: Bearer <accessToken>" \
+  -H "Content-Type: application/json" \
+  -d '{"containerId":"<containerId>","tagUid":"RFID-0001"}'
+
+# Create a maintenance type, then a maintenance record
+curl -X POST http://localhost:4000/api/v1/maintenance/maintenance-types \
+  -H "Authorization: Bearer <accessToken>" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"oil_change","category":"PREVENTIVE"}'
+
+curl -X POST http://localhost:4000/api/v1/maintenance \
+  -H "Authorization: Bearer <accessToken>" \
+  -H "Content-Type: application/json" \
+  -d '{"vehicleId":"<vehicleId>","maintenanceTypeId":"<maintenanceTypeId>","scheduledDate":"2026-07-25"}'
+
+# Log fuel for a vehicle
+curl -X POST http://localhost:4000/api/v1/fuel-logs \
+  -H "Authorization: Bearer <accessToken>" \
+  -H "Content-Type: application/json" \
+  -d '{"vehicleId":"<vehicleId>","liters":45.5,"cost":650,"odometerReading":12500}'
+```
+
+### Scripts
+- `npm run dev` — hot-reload dev server
+- `npm run build` / `npm start` — production build + run
+- `npm run lint` / `npm run format`
+- `npm test`
+- `npm run prisma:studio` — visual DB browser
+
+

@@ -1,6 +1,12 @@
 import { ConflictError, NotFoundError } from '@shared/domain/errors/app-error';
 import { containersRepository } from './containers.repository';
-import { CreateContainerDto, ListContainersQueryDto, UpdateContainerDto } from './containers.dto';
+import {
+  CreateContainerDto,
+  CreateRfidTagDto,
+  ListContainersQueryDto,
+  NearbyQueryDto,
+  UpdateContainerDto,
+} from './containers.dto';
 
 class ContainersService {
   async list(query: ListContainersQueryDto) {
@@ -38,6 +44,32 @@ class ContainersService {
   async delete(id: string) {
     await this.getById(id);
     await containersRepository.softDelete(id);
+  }
+
+  async findNearby(query: NearbyQueryDto) {
+    return containersRepository.findNearby(query.lat, query.lng, query.radius);
+  }
+
+  async attachRfidTag(dto: CreateRfidTagDto) {
+    await this.getById(dto.containerId); // throws NotFoundError if container missing
+
+    const existingByUid = await containersRepository.findRfidTagByUid(dto.tagUid);
+    if (existingByUid) {
+      throw new ConflictError(`RFID tag "${dto.tagUid}" is already assigned to a container`);
+    }
+
+    const existingForContainer = await containersRepository.findRfidTagByContainerId(
+      dto.containerId,
+    );
+    if (existingForContainer) {
+      throw new ConflictError('This container already has an RFID tag assigned');
+    }
+
+    return containersRepository.createRfidTag(dto.containerId, dto.tagUid);
+  }
+
+  async setRfidTagActive(tagId: string, isActive: boolean) {
+    return containersRepository.updateRfidTag(tagId, isActive);
   }
 }
 
