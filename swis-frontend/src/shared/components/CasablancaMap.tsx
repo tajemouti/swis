@@ -1,8 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
+import { Layers, Map as MapIcon } from 'lucide-react';
 import { Container, VehiclePosition } from '@/shared/types/swis';
 import { CASABLANCA_CENTER } from '@/services/demoEngine';
 import { ThemeMode } from '@/shared/uiSlice';
+
+type MapLayerMode = 'street' | 'satellite';
 
 interface CasablancaMapProps {
   positions: VehiclePosition[];
@@ -16,6 +19,15 @@ interface CasablancaMapProps {
   focusContainerId?: string | null;
   onMapClick?: (lat: number, lng: number) => void;
 }
+
+const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const OSM_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
+
+const SATELLITE_TILE_URL =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const SATELLITE_ATTRIBUTION =
+  'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics';
 
 function getContainerColor(fillLevel: number): string {
   if (fillLevel >= 80) return '#e11d48'; // coral-rose
@@ -83,6 +95,7 @@ export function CasablancaMap({
   focusContainerId = null,
   onMapClick,
 }: CasablancaMapProps) {
+  const [mapLayer, setMapLayer] = useState<MapLayerMode>('street');
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
@@ -121,7 +134,7 @@ export function CasablancaMap({
     };
   }, [compact]);
 
-  // Switch tile layer when theme changes (bright Voyager street map in Daylight, muted Dark in Pine Dark Mode)
+  // Switch between keyless OpenStreetMap Standard and Esri World Imagery Satellite
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -130,17 +143,12 @@ export function CasablancaMap({
       map.removeLayer(tileLayerRef.current);
     }
 
-    const url =
-      theme === 'dark'
-        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-
-    tileLayerRef.current = L.tileLayer(url, {
-      subdomains: 'abcd',
+    const isSatellite = mapLayer === 'satellite';
+    tileLayerRef.current = L.tileLayer(isSatellite ? SATELLITE_TILE_URL : OSM_TILE_URL, {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      attribution: isSatellite ? SATELLITE_ATTRIBUTION : OSM_ATTRIBUTION,
     }).addTo(map);
-  }, [theme]);
+  }, [mapLayer]);
 
   // Render vehicles & breadcrumb trails
   useEffect(() => {
@@ -155,9 +163,9 @@ export function CasablancaMap({
       const trail = trails[pos.vehicleId];
       if (trail && trail.length > 1) {
         L.polyline(trail, {
-          color: '#0284C7',
+          color: mapLayer === 'satellite' ? '#38BDF8' : '#0284C7',
           weight: 3,
-          opacity: 0.65,
+          opacity: 0.75,
           dashArray: '5 6',
         }).addTo(tLayer);
       }
@@ -178,7 +186,7 @@ export function CasablancaMap({
 
       marker.addTo(vLayer);
     }
-  }, [positions, trails]);
+  }, [positions, trails, mapLayer]);
 
   // Render smart containers
   useEffect(() => {
@@ -242,12 +250,49 @@ export function CasablancaMap({
     }
   }, [focusContainerId, containers]);
 
+  // Apply dark-teal CSS filter only to OSM street tiles in dark mode (never to Satellite tiles or markers)
+  const osmDarkClass = mapLayer === 'street' && theme === 'dark' ? 'swis-map-osm-dark' : '';
+
   return (
     <div
-      ref={containerRef}
-      className={`w-full rounded-2xl overflow-hidden border border-emerald-200/80 dark:border-pine-700 shadow-civic ${
+      className={`relative w-full rounded-2xl overflow-hidden border border-emerald-200/80 dark:border-pine-700 shadow-civic ${
         compact ? 'h-64' : 'h-[560px] lg:h-[640px]'
       }`}
-    />
+    >
+      <div ref={containerRef} className={`w-full h-full ${osmDarkClass}`} />
+
+      {/* Compact Keyless Basemap Switcher (Map Auto Light/Dark vs Esri Satellite) */}
+      <div
+        className="absolute top-3 right-3 z-[400] inline-flex items-center rounded-xl border border-emerald-200/90 dark:border-pine-700 bg-white/95 dark:bg-pine-900/95 backdrop-blur-md shadow-civic p-0.5 text-[11px] font-bold"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={() => setMapLayer('street')}
+          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg transition-colors ${
+            mapLayer === 'street'
+              ? 'bg-emerald-600 text-white shadow-xs'
+              : 'text-eco-muted dark:text-emerald-200 hover:bg-emerald-50 dark:hover:bg-pine-800'
+          }`}
+          title="OpenStreetMap (Auto Light/Dark)"
+        >
+          <MapIcon className="w-3 h-3" />
+          <span>Map</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMapLayer('satellite')}
+          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg transition-colors ${
+            mapLayer === 'satellite'
+              ? 'bg-sky-600 text-white shadow-xs'
+              : 'text-eco-muted dark:text-emerald-200 hover:bg-sky-50 dark:hover:bg-pine-800'
+          }`}
+          title="Esri World Imagery Satellite"
+        >
+          <Layers className="w-3 h-3" />
+          <span>Satellite</span>
+        </button>
+      </div>
+    </div>
   );
 }
